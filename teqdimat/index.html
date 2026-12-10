@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;background:#0b1f1b;overflow:hidden;font-family:In
 .bar button{font:inherit;min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid #2f6e62;background:#00463c;color:#e9f2ee;cursor:pointer}
 .bar a{color:#e6f5c8;text-decoration:none}
 .bar .mid{display:flex;gap:14px;align-items:center}
-@media(max-width:560px){.bar .home{display:none}}
+@media(max-width:560px){.bar .home,#fs{display:none}}
 .sl{padding:128px;background:#F4F8F6;color:#10201C;font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;gap:40px}
 .sl.dark{background:#00463C;color:#F4F8F6}
 .sl.lime{background:#E6F5C8;color:#10201C}
@@ -281,7 +281,7 @@ td.c,th.c{text-align:center}
 </section>
 
 </div>
-<div class="bar"><a class="home" href="../index.html">← BusRoad360</a><div class="mid"><button type="button" id="pv" aria-label="Əvvəlki slayd">‹ Əvvəlki</button><span id="ct" aria-live="polite"></span><button type="button" id="nx" aria-label="Növbəti slayd">Növbəti ›</button></div><button type="button" id="fs">Tam ekran</button></div>
+<div class="bar"><a class="home" href="../index.html">← BusRoad360</a><div class="mid"><button type="button" id="pv" aria-label="Əvvəlki slayd">‹ Əvvəlki</button><span id="ct" aria-live="polite"></span><button type="button" id="nx" aria-label="Növbəti slayd">Növbəti ›</button></div><div style="display:flex;gap:10px;align-items:center"><div id="langslot"></div><button type="button" id="fs">Tam ekran</button></div></div>
 <script>
 (()=>{const S=[...document.querySelectorAll('.sl')],st=document.getElementById('stage');let i=0;
 const h=parseInt(location.hash.slice(1));if(h>0&&h<=S.length)i=h-1;
@@ -308,10 +308,10 @@ var lang='az';try{lang=localStorage.getItem('bb_lang')||'az'}catch(e){}
 if(LS.indexOf(lang)<0)lang='az';
 var keys=Object.keys(D).sort(function(a,b){return b.length-a.length});
 var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
-var RE=new RegExp('(?<![\\p{L}\\p{N}])(?:'+keys.map(esc).join('|')+')(?![\\p{L}\\p{N}])','gu');
+var RE=new RegExp('(^|[^\\p{L}\\p{N}])('+keys.map(esc).join('|')+')(?![\\p{L}\\p{N}])','gu');
 var ATTR=['placeholder','aria-label','title'];
 function tr(s){if(lang==='az'||!s)return s;var i=IDX[lang],t=s.trim();if(D[t])return s.replace(t,D[t][i]);if(!/[A-Za-zƏəİıŞşÇçÖöÜüĞğ]/.test(s))return s;var r=s;for(var q=0;q<PAT.length;q++){var P=PAT[q];if(P[0].test(t)){return s.replace(t,t.replace(P[0],function(){var a=arguments;return P[i+1].replace(/\$(\d)/g,function(_,k){return tr(a[+k]||'')})}))}}
- r=s.replace(RE,function(m){return D[m]?D[m][i]:m});
+ r=s.replace(RE,function(m,a,k){return a+(D[k]?D[k][i]:k)});
  var bad=(r.match(/(^|[\s(«,;:])[a-zəıöüğşç][\p{L}]*[əığş][\p{L}]*/gu)||[]).length;if(bad>=2)return s;return r}
 var ORIG=new WeakMap(),SET=new WeakMap();
 function doText(n){var p=n.parentNode;if(!p||p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.nodeName==='TEXTAREA')return;
@@ -328,7 +328,7 @@ function apply(){document.documentElement.lang=lang;document.title=lang==='az'?T
 function sw(){var d=document.createElement('div');d.id='langsw';d.setAttribute('role','group');d.setAttribute('aria-label','Dil / Язык / Language');
  d.innerHTML=LS.map(function(l){return '<button type="button" data-l="'+l+'">'+l.toUpperCase()+'</button>'}).join('');
  var st=document.createElement('style');st.textContent='#langsw{position:fixed;top:10px;right:10px;z-index:1000;display:flex;gap:2px;background:#0b1f1b;border:1px solid #2f6e62;border-radius:10px;padding:3px;font:700 13px Inter,Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}#langsw button{font:inherit;min-width:40px;min-height:34px;border:0;border-radius:7px;background:transparent;color:#e9f2ee;cursor:pointer;letter-spacing:.04em}#langsw button[aria-pressed=true]{background:#e6f5c8;color:#10201c}#langsw button:focus-visible{outline:2px solid #ffb51f;outline-offset:1px}@media print{#langsw{display:none}}';
- document.head.appendChild(st);document.body.appendChild(d);
+ document.head.appendChild(st);var slot=document.getElementById('langslot');if(slot){d.style.cssText='position:static;box-shadow:none';slot.appendChild(d)}else document.body.appendChild(d);
  d.addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('bb_lang',lang)}catch(_){}apply()})}
 function start(){sw();mo=new MutationObserver(function(rs){if(busy||lang==='az')return;var s=new Set();rs.forEach(function(r){if(r.type==='childList')r.addedNodes.forEach(function(n){s.add(n)});else s.add(r.target)});run(Array.from(s))});apply()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
