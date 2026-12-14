@@ -366,6 +366,7 @@ async function start(){
   if(ME.role==='driver'){show('me');if(ME.must_change){mustChange();return}loadMe();return}
   if(!p){$('norole').hidden=false;return}
   $('tabs').hidden=false;
+  if(new URLSearchParams(location.search).get('back')==='panel'&&['hr','management','dispatcher'].includes(ME.role)){location.replace('/panel/index.html#pul');return}
   const opts=DEPOTS.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('');
   $('ed').innerHTML=opts;$('vd').innerHTML='<option value="">—</option>'+opts;
   $('efd').innerHTML='<option value="">Bütün depolar</option>'+opts;
