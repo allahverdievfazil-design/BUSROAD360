@@ -34,8 +34,16 @@ textarea{min-height:70px}
 .tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer}
 .tabs button{background:light-dark(#eef1f2,#1b2427);color:light-dark(#7d8a90,#8b989d);border-color:light-dark(#dde3e5,#2a3538)}
 .tabs button.on{background:light-dark(#d9dfe2,#2b373b);color:light-dark(#3d4a50,#d3dde0);border-color:light-dark(#c4ccd0,#3a474b)}
-.tabs button.vm{background:#1e6fd9;color:#fff;border-color:#1e6fd9;font-weight:700}
-.tabs button.vm.on{background:#0d4fa8;border-color:#0d4fa8;box-shadow:0 0 0 3px #1e6fd955}
+.tabs button.vm,.tabs button.nv{background:#1e6fd9;color:#fff;border-color:#1e6fd9;font-weight:700}
+.tabs button.vm.on,.tabs button.nv.on{background:#0d4fa8;border-color:#0d4fa8;box-shadow:0 0 0 3px #1e6fd955}
+.nvh{background:linear-gradient(135deg,#1e6fd9,#0d4fa8);color:#fff;border-radius:16px;padding:16px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.nvplate{background:#fff;color:#10201c;border:3px solid #10201c;border-radius:8px;padding:6px 14px;font:800 26px/1 Inter,system-ui,monospace;letter-spacing:2px}
+.nvst{margin-left:auto;border-radius:999px;padding:6px 14px;font-weight:700;background:#16a34a}.nvst.r{background:#dc2626}.nvst.y{background:#d97706}.nvst.g{background:#64748b}
+.nvtabs{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}.nvtabs button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600}.nvtabs button.on{background:#e8f0fc;color:#0d4fa8;border-color:#9cc3f5}
+.nvk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.nvk div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.nvk b{display:block;font-size:22px;color:#0d4fa8}.nvk span{font-size:12px;color:var(--mut)}
+.nvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.nvbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.nvbox h4{margin:0 0 8px;color:#0d4fa8}
+.nvkv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0;font-size:14px}.nvkv span:last-child{font-weight:600;text-align:right}
+.nvlist{display:flex;gap:6px;flex-wrap:wrap;max-height:120px;overflow:auto;margin:8px 0}.nvlist button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px;cursor:pointer;font:600 12px Inter,system-ui}.nvlist button.on{background:#0d4fa8;color:#fff}.nvlist button.r{border-color:#dc2626;color:#dc2626}.nvlist button.y{border-color:#d97706;color:#b45309}
 .vmcard{background:linear-gradient(135deg,#1e6fd9,#0d4fa8);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
 .vmcard h2{margin:0 0 4px;font-size:20px}.vmcard p{margin:0;opacity:.9}
 .vmt{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
@@ -130,6 +138,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
   <div class="card" id="norole" hidden><p>Hesabınıza hələ rol verilməyib. Rəhbərliyə müraciət edin.</p></div>
   <div class="tabs" id="tabs" hidden>
     <button type="button" data-t="vm" class="vm">Vəsiqə müddətləri</button>
+    <button type="button" data-t="nv" class="nv">NV tarixçəsi</button>
     <button type="button" data-t="ic">İcmal</button>
     <button type="button" data-t="cx" class="on">Çıxış</button>
     <button type="button" data-t="ev">Hadisələr</button>
@@ -175,6 +184,11 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
     <div class="vmcard"><h2>Vəsiqə müddətləri</h2><p>Müddəti ən tez bitən 10 vəsiqə və 65 yaşa çatan sürücülər (65 yaşdan sonra D və E kateqoriyası etibarsızdır).</p><div class="vmk" id="vmk"></div></div>
     <div style="overflow:auto"><table class="vmt"><thead><tr><th>#</th><th>Tabel</th><th>Sürücü</th><th>Xətt</th><th>Vəsiqə №</th><th>Kateqoriya</th><th>Bitmə tarixi</th><th>Qalan</th><th>Səbəb</th></tr></thead><tbody id="vmb"><tr><td colspan="9">Yüklənir…</td></tr></tbody></table></div>
     <p class="note" style="color:var(--mut);font-size:13px">Bitmə tarixi: vəsiqənin müddəti, D kateqoriyasının müddəti və 65 yaş tarixindən ən tezi. İşdən çıxanlar göstərilmir.</p>
+  </section>
+  <section id="t-nv" hidden>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="nvq" type="search" placeholder="DQN, məs. 99JH556" style="max-width:220px"><span id="nvsum" style="color:var(--mut);font-size:13px"></span><label id="nvimp" hidden style="margin-left:auto;cursor:pointer;border:1px dashed #1e6fd9;color:#0d4fa8;border-radius:10px;padding:6px 10px;font-weight:600">⬆ Kartları yüklə (NV_import JSON)<input id="nvf" type="file" accept=".json" hidden></label></div>
+    <div class="nvlist" id="nvl"></div>
+    <div id="nvc"><p style="color:var(--mut)">Yüklənir…</p></div>
   </section>
   <section id="t-ic" hidden>
     <div class="bar"><h2 style="flex:1" id="ich">Bu gün</h2><button class="btn s" type="button" id="icr">↻ Yenilə</button><a class="btn s" href="../panel/" style="text-decoration:none">Analitik panel →</a></div>
@@ -397,6 +411,54 @@ async function start(){
   $('cdep').innerHTML=$('dd').innerHTML.replace('<option value="">Bütün depolar</option>','');$('cdep').value=ME.depot_id||4;$('cdep').disabled=ME.role==='dispatcher';$('cday').value=fd(new Date().toISOString());$('cul').hidden=$('dul').hidden;$('tbus').hidden=false;$('uf').hidden=$('uac').hidden=ME.role!=='management';$('ud').innerHTML='<option value="">—</option>'+opts;$('upd').innerHTML=opts;$('upd').value=ME.depot_id||4;
   show('vm');loadCx();loadEv();loadVs();
 }
+const NV={loaded:false,list:[],cur:null,tab:'um',vor:[]};
+const nvSt=s=>{s=(s||'').toLowerCase();return s.startsWith('saz')?['İstifadə olunur','']:s.startsWith('qəza')?['Qəzalı','r']:s.startsWith('nasaz')?['Təmirdə','y']:s.startsWith('icar')?['İcarədə','g']:[s||'—','g']};
+const nvD=d=>d?String(d).slice(8,10)+'.'+String(d).slice(5,7)+'.'+String(d).slice(0,4):'—';
+const nvN=n=>n==null||n===''?'—':Number(n).toLocaleString('az-AZ');
+async function loadNv(){
+  $('nvimp').hidden=ME.role!=='management';
+  const {data,error}=await sb.from('bus_cards').select('plate,card,tp').order('plate');
+  if(error){$('nvc').innerHTML='<p>'+esc(error.message)+'</p>';return}
+  NV.list=data||[];NV.loaded=true;
+  const {data:vr}=await sb.from('depot_repairs').select('day,plate,status,fault,category').order('day',{ascending:false}).limit(2000);NV.vor=vr||[];
+  if(!NV.list.length){$('nvc').innerHTML='<p style="color:var(--mut)">Kartlar hələ bazaya yüklənməyib.'+(ME.role==='management'?' Yuxarıdakı «Kartları yüklə» ilə NV_import_151.json faylını seçin.':'')+'</p>';$('nvl').innerHTML='';return}
+  nvList();nvOpen(NV.list.find(b=>b.plate==='99JH556')?'99JH556':NV.list[0].plate)}
+function nvList(){const q=$('nvq').value.trim().toUpperCase();const L=NV.list.filter(b=>!q||b.plate.includes(q));
+  const c={};NV.list.forEach(b=>{const k=nvSt(b.card.status)[0];c[k]=(c[k]||0)+1});
+  $('nvsum').textContent=NV.list.length+' avtobus · '+Object.entries(c).map(([k,v])=>k+': '+v).join(' · ');
+  $('nvl').innerHTML=L.map(b=>'<button data-p="'+esc(b.plate)+'" class="'+nvSt(b.card.status)[1]+(NV.cur===b.plate?' on':'')+'">'+esc(b.plate)+'</button>').join('')}
+$('nvq').oninput=()=>{nvList();const q=$('nvq').value.trim().toUpperCase();const m=NV.list.filter(b=>b.plate.includes(q));if(q&&m.length===1)nvOpen(m[0].plate)};
+$('nvl').onclick=e=>{const b=e.target.closest('button[data-p]');if(b)nvOpen(b.dataset.p)};
+function nvOpen(p){NV.cur=p;nvList();nvDraw()}
+function nvDraw(){const B=NV.list.find(b=>b.plate===NV.cur);if(!B)return;const c=B.card,tp=B.tp||{},T=c.temir||[],Q=c.qeza||[];
+  const [st,sc]=nvSt(c.status),y1=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
+  const T12=T.filter(r=>r.tarix>=y1),Q12=Q.filter(r=>r.tarix>=y1),TX=T.filter(r=>/Texniki xidmət|TX/.test(r.kat||'')||/^M\d/.test(r.nasazliq||''));
+  const ser=T.filter(r=>!/Yağ|Texniki xidmət|İşıq|Lampa/i.test(r.kat||''));const kms=T.map(r=>+r.km).filter(Boolean);const span=kms.length?Math.max(...kms)-Math.min(...kms):0;
+  const oil=T.filter(r=>r.kat==='Yağ əlavəsi').reduce((s,r)=>s+(+r.say||((r.is_||'').match(/(\d+)\s*l/i)||[0,0])[1]*1),0);
+  let rep=0;const bk={};[...T].sort((a,b)=>a.tarix<b.tarix?-1:1).forEach(r=>{const k=r.kat||'';if(bk[k]&&(new Date(r.tarix)-new Date(bk[k]))/864e5<=30)rep++;bk[k]=r.tarix});
+  const V=NV.vor.filter(v=>v.plate===B.plate);
+  const kv=(a,b)=>'<div class="nvkv"><span>'+esc(a)+'</span><span>'+(b==null||b===''?'<span style="color:var(--mut)">—</span>':esc(b))+'</span></div>';
+  const tb=[['um','Ümumi'],['tp','Texpasport'],['tm','Təmir ('+T.length+')'],['tx','TX / baxış ('+TX.length+')'],['qz','Qəza ('+Q.length+')'],['tk','Təkər'],['dy','Dayandırıldı ('+V.length+')'],['sn','Sənədlər']];
+  let body='';
+  const tbl=(h,rows)=>'<div style="overflow:auto"><table class="vmt"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="'+h.length+'">Qeyd yoxdur</td></tr>')+'</tbody></table></div>';
+  if(NV.tab==='um')body='<div class="nvk"><div><b>'+T12.length+'</b><span>Nasazlıq (12 ay)</span></div><div><b>'+Q12.length+'</b><span>Qəza (12 ay)</span></div><div><b>'+(ser.length?nvN(Math.round(span/ser.length)):'—')+'</b><span>km / ciddi nasazlıq</span></div><div><b>'+(span?(oil/span*1e4).toFixed(1):'—')+'</b><span>yağ, L / 10 000 km</span></div><div><b>'+rep+'</b><span>təkrar nasazlıq ≤30 gün</span></div><div><b>'+nvN(c.km)+'</b><span>hazırkı yürüş, km</span></div></div>'+
+   '<div class="nvg"><div class="nvbox"><h4>Texpasport</h4>'+kv('Şəhadətnamə',tp.sehadetname)+kv('Verilmə tarixi',tp.verilme_tarixi&&nvD(tp.verilme_tarixi))+kv('VIN (ban №)',tp.ban_vin)+kv('Marka / model',tp.marka_model)+kv('Buraxılış ili',tp.buraxilis_ili)+kv('Rəng',tp.reng||c.reng)+'</div>'+
+   '<div class="nvbox"><h4>Baku Bus məlumatı</h4>'+kv('Depo / xətt','Depo 4 / '+(c.line||'—'))+kv('Status',st)+kv('Hazırkı yürüş',c.km?nvN(c.km)+' km':'')+kv('Təkər markası',((c.teker||{}).hist||[]).slice(-1).map(h=>h.marka)[0])+kv('Son nasazlıq',T.length?nvD(T[T.length-1].tarix)+' · '+T[T.length-1].nasazliq:'')+kv('Son qəza',Q.length?nvD(Q[Q.length-1].tarix):'')+'</div></div>';
+  if(NV.tab==='tp')body=B.tp?'<div class="nvg"><div class="nvbox"><h4>Texniki pasport</h4>'+kv('Şəhadətnamə seriya / №',tp.sehadetname)+kv('Qeydiyyat nişanı',tp.qeydiyyat_nisani)+kv('Marka / model',tp.marka_model)+kv('Növ',tp.tip)+kv('Buraxılış ili',tp.buraxilis_ili)+kv('VIN (ban №)',tp.ban_vin)+kv('Şassi №',tp.sassi_no)+kv('Mühərrik №',tp.muherrik_no)+kv('Rəng',tp.reng)+'</div><div class="nvbox"><h4>Texniki göstəricilər və qeydiyyat</h4>'+kv('Mühərrik həcmi, sm³',tp.muherrik_hecmi_sm3)+kv('Maks. icazəli kütlə, kq',tp.maks_kutle)+kv('Yüksüz kütlə, kq',tp.yuksuz_kutle)+kv('Mülkiyyətçi',tp.sahibi)+kv('Qeydiyyat əsası',tp.qeydiyyat_esasi)+kv('Verilmə tarixi',tp.verilme_tarixi&&nvD(tp.verilme_tarixi))+kv('Verib',tp.verib)+'</div></div>':'<p style="color:var(--mut)">Bu avtobusun texpasportu hələ əlavə edilməyib.</p>';
+  const tr=r=>'<tr><td>'+nvD(r.tarix)+'</td><td>'+nvN(r.km)+'</td><td>'+esc(r.kat||'')+'</td><td>'+esc(r.nasazliq||'')+'</td><td>'+esc(r.is_||'')+'</td><td>'+esc(r.mexanik||'')+'</td></tr>';
+  if(NV.tab==='tm')body=tbl(['Tarix','KM','Sistem','Nasazlıq','Görülən iş','Mexanik'],[...T].reverse().map(tr));
+  if(NV.tab==='tx')body=tbl(['Tarix','KM','Növ','Nasazlıq / TX','Görülən iş','Mexanik'],[...TX].reverse().map(tr))+(c.tx?'<p>Növbəti TX: '+esc(JSON.stringify(c.tx))+'</p>':'');
+  if(NV.tab==='qz')body=tbl(['Tarix','KM','Növ','Xətt','Qəza','Sürücü','Akt / iş kartı','DYP / sığorta'],[...Q].reverse().map(r=>'<tr><td>'+nvD(r.tarix)+'</td><td>'+nvN(r.km)+'</td><td>'+esc(r.novu||'')+'</td><td>'+esc(r.xett||'')+'</td><td>'+esc(r.qeza||'')+'</td><td>'+esc(r.surucu||'')+'</td><td>'+esc([r.akt,r.yc,r.kart].filter(Boolean).join(' · '))+'</td><td>'+esc(r.dyp||'')+'</td></tr>'));
+  if(NV.tab==='tk'){const k=c.teker||{};body='<div class="nvk"><div><b>'+nvN(k.faktiki_km)+'</b><span>faktiki km</span></div><div><b>'+nvN(k.son_km)+'</b><span>son dəyişmə km</span></div><div><b>'+nvN(k.yurus)+'</b><span>təkər yürüşü, km</span></div></div>'+tbl(['Tarix','KM','Say','Hissə','Marka'],(k.hist||[]).slice().reverse().map(h=>'<tr><td>'+nvD(h.tarix)+'</td><td>'+nvN(h.km)+'</td><td>'+esc(h.say||'')+'</td><td>'+esc(h.hisse||'')+'</td><td>'+esc(h.marka||'')+'</td></tr>'))}
+  if(NV.tab==='dy')body=tbl(['Tarix','Status','Nasazlıq','Kateqoriya'],V.map(v=>'<tr><td>'+nvD(v.day)+'</td><td>'+esc(v.status)+'</td><td>'+esc(v.fault||'')+'</td><td>'+esc(v.category||'')+'</td></tr>'))+'<p style="color:var(--mut);font-size:13px">Gündəlik təmir lövhəsindən (11.12.2026-dən).</p>';
+  if(NV.tab==='sn')body='<div class="nvbox">'+kv('Texpasport skanı',tp.fayl?'Var ('+tp.fayl.split('/').pop()+'), sayta hələ yüklənməyib':'Yoxdur')+kv('Qüsur aktları',Q.filter(r=>r.akt).length+' akt qeyd olunub')+kv('Sığorta polisi','')+kv('Texniki baxış talonu','')+'</div>';
+  $('nvc').innerHTML='<div class="nvh"><div class="nvplate">'+esc(B.plate)+'</div><div><div style="font:700 20px Inter,system-ui">'+esc(tp.marka_model?'Neoplan Cityliner':(c.marka||'Neoplan'))+(tp.buraxilis_ili?' · '+tp.buraxilis_ili:'')+'</div><div style="opacity:.9">Depo 4 · Xətt: '+esc(c.line||'—')+' · Yürüş: '+nvN(c.km)+' km · Rəng: '+esc(tp.reng||c.reng||'—')+'</div></div><div class="nvst '+sc+'">'+esc(st)+'</div></div>'+
+   '<div class="nvtabs">'+tb.map(([k,l])=>'<button data-k="'+k+'" class="'+(NV.tab===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+body}
+$('nvc').onclick=e=>{const b=e.target.closest('.nvtabs button');if(b){NV.tab=b.dataset.k;nvDraw()}};
+$('nvf').onchange=async e=>{const f=e.target.files[0];if(!f)return;let rows;try{rows=JSON.parse(await f.text())}catch(x){alert('JSON oxunmadı');return}
+  rows=rows.filter(r=>r&&r.plate&&r.card).map(r=>({plate:r.plate,card:r.card,tp:r.tp||null,depot_id:4}));let ok=0;
+  for(let i=0;i<rows.length;i+=20){const {error}=await sb.from('bus_cards').upsert(rows.slice(i,i+20),{onConflict:'plate'});if(error){alert('Xəta: '+error.message);break}ok+=Math.min(20,rows.length-i);$('nvsum').textContent='Yüklənir: '+ok+' / '+rows.length}
+  NV.loaded=false;loadNv()};
 async function loadVm(){
   let q=sb.from('licence_status').select('sicil,full_name,line,number,categories,expires_on,d_expires_on,age65_on,effective_on,days_left,has_e,driver_status,depot_id').neq('driver_status','İşdən çıxıb').order('effective_on');
   if(ME.role==='dispatcher')q=q.eq('depot_id',ME.depot_id);
@@ -414,7 +476,7 @@ async function loadVm(){
   $('vmk').innerHTML='<div><b>'+data.length+'</b>vəsiqə bazada</div><div><b>'+n90+'</b>90 gündə bitir</div><div><b>'+n365+'</b>1 ildə bitir</div><div><b>'+n65+'</b>2 ildə 65 yaş</div>';
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)show(b.dataset.t)};
-function show(t){$('t-vm').hidden=t!=='vm';if(t==='vm')loadVm();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('t-ev').hidden=t!=='ev';$('t-cx').hidden=t!=='cx';$('t-ic').hidden=t!=='ic';$('t-us').hidden=t!=='us';$('t-me').hidden=t!=='me';if(t==='ic')loadIc();if(t==='us'&&ME.role==='management')loadUs();$('t-vs').hidden=t!=='vs';$('t-dv').hidden=t!=='dv';if(t==='dv'&&!DV.loaded)loadDv()}
+function show(t){$('t-nv').hidden=t!=='nv';if(t==='nv'&&!NV.loaded)loadNv();$('t-vm').hidden=t!=='vm';if(t==='vm')loadVm();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('t-ev').hidden=t!=='ev';$('t-cx').hidden=t!=='cx';$('t-ic').hidden=t!=='ic';$('t-us').hidden=t!=='us';$('t-me').hidden=t!=='me';if(t==='ic')loadIc();if(t==='us'&&ME.role==='management')loadUs();$('t-vs').hidden=t!=='vs';$('t-dv').hidden=t!=='dv';if(t==='dv'&&!DV.loaded)loadDv()}
 
 async function drvName(s,el){el.textContent='';el.style.color='';if(!/^\d{5}$/.test(s))return null;
   const {data}=await sb.from('drivers').select('full_name,depot_id').eq('sicil',s).maybeSingle();
