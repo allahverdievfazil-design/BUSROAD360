@@ -186,7 +186,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
     <p class="note" style="color:var(--mut);font-size:13px">Bitmə tarixi: vəsiqənin müddəti, D kateqoriyasının müddəti və 65 yaş tarixindən ən tezi. İşdən çıxanlar göstərilmir.</p>
   </section>
   <section id="t-nv" hidden>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="nvq" type="search" placeholder="DQN, məs. 99JH556" style="max-width:220px"><span id="nvsum" style="color:var(--mut);font-size:13px"></span><label id="nvimp" hidden style="margin-left:auto;cursor:pointer;border:1px dashed #1e6fd9;color:#0d4fa8;border-radius:10px;padding:6px 10px;font-weight:600">⬆ Kartları yüklə (JSON və ya ZIP paket)<input id="nvf" type="file" accept=".json,.zip" hidden></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="nvq" type="search" placeholder="🔍 Nömrə, VIN və ya AC №: 552, JH552, 99JH552" style="max-width:340px;font-size:16px;border:2px solid #1e6fd9"><span id="nvsum" style="color:var(--mut);font-size:13px"></span><label id="nvimp" hidden style="margin-left:auto;cursor:pointer;border:1px dashed #1e6fd9;color:#0d4fa8;border-radius:10px;padding:6px 10px;font-weight:600">⬆ Kartları yüklə (JSON və ya ZIP paket)<input id="nvf" type="file" accept=".json,.zip" hidden></label></div>
     <div class="nvlist" id="nvl"></div>
     <div id="nvc"><p style="color:var(--mut)">Yüklənir…</p></div>
   </section>
@@ -423,11 +423,15 @@ async function loadNv(){
   const {data:vr}=await sb.from('depot_repairs').select('day,plate,status,fault,category').order('day',{ascending:false}).limit(2000);NV.vor=vr||[];
   if(!NV.list.length){$('nvc').innerHTML='<p style="color:var(--mut)">Kartlar hələ bazaya yüklənməyib.'+(ME.role==='management'?' Yuxarıdakı «Kartları yüklə» ilə NV_import_151.json faylını seçin.':'')+'</p>';$('nvl').innerHTML='';return}
   nvList();nvOpen(NV.list.find(b=>b.plate==='99JH556')?'99JH556':NV.list[0].plate)}
-function nvList(){const q=$('nvq').value.trim().toUpperCase();const L=NV.list.filter(b=>!q||b.plate.includes(q));
+const nvNorm=v=>String(v||'').toUpperCase().replace(/[\s\-№.]/g,'');
+function nvFind(){const q=nvNorm($('nvq').value);if(!q)return NV.list;
+  return NV.list.filter(b=>{const p=b.plate,t=b.tp||{};return p.includes(q)||p.replace(/^99/,'').startsWith(q)||(/^\d{1,3}$/.test(q)&&p.endsWith(q))||(q.length>=4&&(nvNorm(t.ban_vin).endsWith(q)||nvNorm(t.sehadetname).includes(q)))})}
+function nvList(){const L=nvFind();
   const c={};NV.list.forEach(b=>{const k=nvSt(b.card.status)[0];c[k]=(c[k]||0)+1});
   $('nvsum').textContent=NV.list.length+' avtobus · '+Object.entries(c).map(([k,v])=>k+': '+v).join(' · ');
   $('nvl').innerHTML=L.map(b=>'<button data-p="'+esc(b.plate)+'" class="'+nvSt(b.card.status)[1]+(NV.cur===b.plate?' on':'')+'">'+esc(b.plate)+'</button>').join('')}
-$('nvq').oninput=()=>{nvList();const q=$('nvq').value.trim().toUpperCase();const m=NV.list.filter(b=>b.plate.includes(q));if(q&&m.length===1)nvOpen(m[0].plate)};
+$('nvq').oninput=()=>{const m=nvFind();nvList();if(nvNorm($('nvq').value)&&m.length===1)nvOpen(m[0].plate);$('nvsum').textContent=nvNorm($('nvq').value)?(m.length?m.length+' tapıldı'+(m.length>1?' — seçin':''):'Tapılmadı'):$('nvsum').textContent};
+$('nvq').onkeydown=e=>{if(e.key==='Enter'){const m=nvFind();if(m.length)nvOpen(m[0].plate)}};
 $('nvl').onclick=e=>{const b=e.target.closest('button[data-p]');if(b)nvOpen(b.dataset.p)};
 function nvOpen(p){NV.cur=p;nvList();nvDraw()}
 function nvDraw(){const B=NV.list.find(b=>b.plate===NV.cur);if(!B)return;const c=B.card,tp=B.tp||{},T=c.temir||[],Q=c.qeza||[];
