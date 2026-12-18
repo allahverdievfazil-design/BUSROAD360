@@ -305,8 +305,8 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
     <h3 style="margin:14px 0 6px">Diqqət: ən tez bitən 10 vəsiqə və 2 ildə 65 yaşa çatanlar</h3><div style="overflow:auto"><table class="vmt"><thead><tr><th>#</th><th>Tabel</th><th>Sürücü</th><th>Xətt</th><th>Vəsiqə №</th><th>Kateqoriya</th><th>Bitmə tarixi</th><th>Qalan</th><th>Səbəb</th></tr></thead><tbody id="vmb"><tr><td colspan="9">Yüklənir…</td></tr></tbody></table></div>
         <div class="kp" id="vkp" hidden></div>
     <div class="card">
-      <div class="bar"><h3 style="flex:1">Bütün sürücülər</h3><input id="vq" type="search" placeholder="Ad, tabel və ya vəsiqə №" style="max-width:260px"></div>
-      <div class="tw"><table id="vtb"><thead><tr><th>Tabel</th><th>Sürücü</th><th>Xətt</th><th>Vəsiqə №</th><th>Kateqoriyalar</th><th>Son tarix</th><th>Qalan gün</th><th>Səbəb</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      <div class="bar"><h3 style="flex:1">Bütün sürücülər</h3><input id="vq" type="search" placeholder="🔍 Ad, soyad, tabel (sicil) və ya vəsiqə №" style="max-width:340px;font-size:16px;border:2px solid #1e6fd9"><label id="vfimp" hidden style="cursor:pointer;border:1px dashed #1e6fd9;color:#0d4fa8;border-radius:10px;padding:6px 10px;font-weight:600">⬆ Vəsiqə fotoları (ZIP)<input id="vff" type="file" accept=".zip" hidden></label></div><p class="hint" id="vfsum"></p>
+      <div class="tw"><table id="vtb"><thead><tr><th>Tabel</th><th>Sürücü</th><th>Xətt</th><th>Vəsiqə №</th><th>Kateqoriyalar</th><th>Son tarix</th><th>Qalan gün</th><th>Səbəb</th><th>Status</th><th>Foto</th></tr></thead><tbody></tbody></table></div>
     </div>
     <form class="card" id="vf" novalidate hidden>
       <h3>Vəsiqə əlavə et və ya yenilə</h3>
@@ -320,6 +320,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
         <div><label for="ve">Bitir</label><input id="ve" type="text" inputmode="numeric" placeholder="gg.aa.iiii"></div>
         <div><label for="vde">D kateqoriyası bitir</label><input id="vde" type="text" inputmode="numeric" placeholder="gg.aa.iiii"></div>
         <div><label for="vb">Doğum tarixi</label><input id="vb" type="text" inputmode="numeric" placeholder="gg.aa.iiii"></div>
+        <div><label for="vph">Vəsiqənin fotosu (ön tərəf)</label><input id="vph" type="file" accept="image/*"></div>
       </div>
       <p style="margin-top:12px"><button class="btn" id="vbtn">Yadda saxla</button></p>
       <div class="err" id="verr"></div><div class="ok" id="vok"></div>
@@ -400,7 +401,7 @@ async function start(){
   if(ME.role==='dispatcher'){$('ed').value=ME.depot_id;$('ed').disabled=true;$('efd').hidden=true}
   else if(ME.depot_id)$('ed').value=ME.depot_id;
   $('et').value=nowTxt();
-  $('vf').hidden=!office();
+  $('vf').hidden=!office();$('vfimp').hidden=!office();
   $('dd').innerHTML=(ME.role==='dispatcher'?'':'<option value="">Bütün depolar</option>')+DEPOTS.filter(d=>ME.role!=='dispatcher'||d.id===ME.depot_id).map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('');
   {const AY=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];const n=new Date();let o='';for(let k=0;k<12;k++){const d=new Date(n.getFullYear(),n.getMonth()-k,1);o+='<option value="'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'">'+AY[d.getMonth()]+' '+d.getFullYear()+'</option>'}$('dm').innerHTML=o}
   $('dul').hidden=!(office()||ME.role==='dispatcher');
@@ -534,10 +535,20 @@ async function loadVs(){
   $('vkp').innerHTML=[[VSD.length,'daxil edilib'],[ex,'vaxtı keçib'],[s90,'≤90 gün'],[a65,'65 yaş həddi ilə'],[ne,'E kateqoriyası ilə']].map(k=>'<div><b>'+k[0]+'</b><small>'+k[1]+'</small></div>').join('');
   rVs()}
 $('vq').addEventListener('input',rVs);
+$('vtb').addEventListener('click',async e=>{const b=e.target.closest('[data-vf]');if(!b)return;const w=window.open('','_blank');
+  const {data,error}=await sb.storage.from('vesiqe').createSignedUrl(b.dataset.vf,600);if(error||!data){if(w)w.close();alert('Foto açılmadı: '+(error?error.message:''));return}
+  if(w)w.location=data.signedUrl;else location.href=data.signedUrl});
+$('vff').onchange=async e=>{const f=e.target.files[0];if(!f)return;let Z;try{Z=await nvZip(f)}catch(x){$('vfsum').textContent='ZIP açılmadı';return}
+  const imgs=Object.keys(Z).filter(n=>/\.(jpe?g|png)$/i.test(n));let ok=0,bad=0,last='';
+  for(const n of imgs){const nm=n.split('/').pop(),ct=/png$/i.test(nm)?'image/png':'image/jpeg';const {error}=await sb.storage.from('vesiqe').upload(nm,new Blob([Z[n]],{type:ct}),{upsert:true,contentType:ct});if(error){bad++;last=error.message}else ok++;$('vfsum').textContent='Foto: '+ok+' / '+imgs.length+(bad?' · xəta: '+bad+' ('+last+')':'')}
+  const jn=Object.keys(Z).find(n=>/\.json$/i.test(n));let lk=0;
+  if(jn){const M=JSON.parse(new TextDecoder().decode(Z[jn]));for(const s in M){const {error}=await sb.from('licences').update({photo:M[s][0]||null}).eq('sicil',s);if(!error)lk++}}
+  $('vfsum').textContent+=' · '+lk+' sürücüyə bağlandı';e.target.value='';loadVs()};
 const vWhy=r=>r.age65_on&&r.age65_on===r.effective_on?'65 yaş':(r.d_expires_on&&r.d_expires_on===r.effective_on&&r.d_expires_on!==r.expires_on?'D kateqoriyası':'Vəsiqə');
 function rVs(){const q=$('vq').value.trim().toLowerCase();
-  const a=VSD.filter(r=>!q||[r.sicil,r.full_name,r.number].join(' ').toLowerCase().includes(q));
-  $('vtb').tBodies[0].innerHTML=a.length?a.map(r=>{const s=st(r);return '<tr><td>'+esc(r.sicil)+'</td><td>'+esc(r.full_name)+'</td><td>'+esc(r.line||'—')+'</td><td>'+esc(r.number)+'</td><td>'+esc((r.categories||[]).filter(k=>!/E$/.test(k)).join(', '))+(r.has_e?' <span class="chip y">+E</span>':'')+'</td><td><b>'+fd(r.effective_on)+'</b></td><td>'+(r.days_left??'—')+'</td><td>'+vWhy(r)+'</td><td><span class="chip '+s[0]+'">'+esc(s[1])+'</span></td></tr>'}).join(''):'<tr><td colspan="9">Hələ vəsiqə yoxdur.</td></tr>'}
+  const az=t=>t.toLocaleLowerCase('az').replace(/[əä]/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g');const qq=az(q);
+  const a=VSD.filter(r=>!qq||az([r.sicil,r.full_name,r.number,r.line].join(' ')).includes(qq));
+  $('vtb').tBodies[0].innerHTML=a.length?a.map(r=>{const s=st(r);return '<tr><td>'+esc(r.sicil)+'</td><td>'+esc(r.full_name)+'</td><td>'+esc(r.line||'—')+'</td><td>'+esc(r.number)+'</td><td>'+esc((r.categories||[]).filter(k=>!/E$/.test(k)).join(', '))+(r.has_e?' <span class="chip y">+E</span>':'')+'</td><td><b>'+fd(r.effective_on)+'</b></td><td>'+(r.days_left??'—')+'</td><td>'+vWhy(r)+'</td><td><span class="chip '+s[0]+'">'+esc(s[1])+'</span></td><td>'+(r.photo?'<button type="button" class="btn s" data-vf="'+esc(r.photo)+'">📷</button>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="10">Hələ vəsiqə yoxdur.</td></tr>'}
 
 $('vf').addEventListener('submit',async e=>{e.preventDefault();$('verr').textContent='';$('vok').textContent='';
   const s=$('vs').value.trim();if(!/^\d{5}$/.test(s)){$('verr').textContent='Tabel nömrəsi 5 rəqəm olmalıdır.';return}
@@ -553,6 +564,7 @@ $('vf').addEventListener('submit',async e=>{e.preventDefault();$('verr').textCon
   const {error}=await sb.from('licences').upsert(Object.assign({sicil:s,number:$('vno').value.trim().toUpperCase(),categories:kat,updated_at:new Date().toISOString()},dts));
   $('vbtn').disabled=false;
   if(error){$('verr').textContent='Yadda saxlanmadı: '+error.message;return}
+  const ph=$('vph').files[0];if(ph){const ct=ph.type||'image/jpeg',nm=s+(/png/.test(ct)?'.png':'.jpg');const {error:pe}=await sb.storage.from('vesiqe').upload(nm,ph,{upsert:true,contentType:ct});if(!pe)await sb.from('licences').update({photo:nm}).eq('sicil',s);else $('verr').textContent='Foto yüklənmədi: '+pe.message}$('vph').value='';
   $('vok').textContent='Yadda saxlanıldı.';['vs','vn','vno','vk','vi','ve','vde','vb'].forEach(i=>$(i).value='');$('vsn').textContent='';loadVs()});
 
 const DV={loaded:false,rows:[],drivers:null};
