@@ -259,7 +259,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
     </div>
     <div class="card"><h3>Xətdə nasazlıq və hadisələr · <span id="lid"></span></h3><div class="kp" id="lik" style="margin-top:10px"></div>
       <div class="tw"><table class="sm" id="lit"><thead><tr><th>Tarix</th><th>Xətt</th><th>Avtobus</th><th>Növ</th><th>Səbəb</th><th>Dayanma</th><th>Nəticə</th></tr></thead><tbody></tbody></table></div>
-      <p class="hint">MDBF (nasazlıqlar arası məsafə) Avropa və UK operatorlarında əsas etibarlılıq göstəricisidir: xətdən qayıdan hər nasazlıq hesablanır.</p></div>
+      <p class="hint">≈ — tarix təxmini (mərkəzi reyestrdə yalnız ay var, gün sıra nömrəsi və saata görə müəyyən edilib). MDBF (nasazlıqlar arası məsafə) Avropa və UK operatorlarında əsas etibarlılıq göstəricisidir.</p></div>
   </section>
 
   <section id="t-cx" hidden>
@@ -800,10 +800,10 @@ async function loadPx(day){const dep=+$('dddep').value||4;
   const M=await fetchAll(()=>sb.from('passenger_counts').select('day,pax').eq('depot_id',dep).gte('day',m0).lte('day',m1));const D={};M.forEach(r=>D[r.day]=(D[r.day]||0)+(r.pax||0));
   const ks=Object.keys(D).sort(),mx=Math.max(1,...Object.values(D));
   $('pxm').innerHTML=ks.map(k=>'<div title="'+fd(k)+': '+D[k].toLocaleString('az-AZ')+'" style="flex:1;min-width:8px;background:'+(k===d0?'#0d4fa8':'#9cc3f5')+';height:'+Math.max(3,Math.round(D[k]/mx*100))+'%;border-radius:3px 3px 0 0"></div>').join('')||'<p class="hint">Məlumat yoxdur</p>';
-  const I=await fetchAll(()=>sb.from('line_incidents').select('day,line,plate,kind,cause,stop_time,resume_time,duration_min,outcome').eq('depot_id',dep).gte('day',m0).lte('day',m1).order('day',{ascending:false}));
+  const I=await fetchAll(()=>sb.from('line_incidents').select('day,day_estimated,line,plate,kind,cause,place,stop_time,resume_time,duration_min,outcome').eq('depot_id',dep).gte('day',m0).lte('day',m1).order('day',{ascending:false}));
   $('lid').textContent=d0.slice(5,7)+'.'+d0.slice(0,4);const back=I.filter(r=>/qayıt/i.test(r.outcome||'')).length;
-  $('lik').innerHTML=[[I.length,'cəmi'],[I.filter(r=>r.kind==='nasazlıq').length,'nasazlıq'],[back,'depoya qayıdıb'],[I.filter(r=>r.duration_min).length?Math.round(I.filter(r=>r.duration_min).reduce((a,r)=>a+r.duration_min,0)/I.filter(r=>r.duration_min).length)+' dəq':'—','orta dayanma']].map((k,i)=>'<div'+(i===2&&k[0]?' style="border-color:var(--coral)"':'')+'><b>'+k[0]+'</b><small>'+k[1]+'</small></div>').join('');
-  $('lit').tBodies[0].innerHTML=I.length?I.map(r=>'<tr><td>'+fd(r.day)+'</td><td>'+esc(r.line)+'</td><td>'+esc(r.plate)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.cause)+'</td><td>'+esc([r.stop_time,r.resume_time].filter(Boolean).join('–'))+(r.duration_min?' ('+r.duration_min+' dəq)':'')+'</td><td'+(/qayıt/i.test(r.outcome||'')?' class="bad"':'')+'>'+esc(r.outcome)+'</td></tr>').join(''):'<tr><td colspan="7">Bu ay qeyd yoxdur</td></tr>'}
+  $('lik').innerHTML=[[I.length,'cəmi'],[I.filter(r=>r.kind==='nasazlıq').length,'nasazlıq'],[I.filter(r=>r.kind==='qəza').length,'qəza'],[back,'depoya qayıdıb'],[I.filter(r=>r.duration_min).length?Math.round(I.filter(r=>r.duration_min).reduce((a,r)=>a+r.duration_min,0)/I.filter(r=>r.duration_min).length)+' dəq':'—','orta dayanma']].map((k,i)=>'<div'+((i===2||i===3)&&k[0]?' style="border-color:var(--coral)"':'')+'><b>'+k[0]+'</b><small>'+k[1]+'</small></div>').join('');
+  $('lit').tBodies[0].innerHTML=I.length?I.map(r=>'<tr><td>'+(r.day_estimated?'<span title="Tarix təxmini: mərkəzi reyestrdə yalnız ay göstərilib">≈ '+fd(r.day)+'</span>':fd(r.day))+'</td><td>'+esc(r.line)+'</td><td>'+esc(r.plate)+'</td><td>'+esc(r.kind)+'</td><td>'+esc(r.cause)+(r.place?'<br><small class="wd">'+esc(r.place)+'</small>':'')+'</td><td>'+esc([r.stop_time,r.resume_time].filter(Boolean).join('–'))+(r.duration_min?' ('+r.duration_min+' dəq)':'')+'</td><td'+(/qayıt/i.test(r.outcome||'')?' class="bad"':'')+'>'+esc(r.outcome)+'</td></tr>').join(''):'<tr><td colspan="7">Bu ay qeyd yoxdur</td></tr>'}
 
 // ---- Çıxış forması ----
 const ST=['Qrafikə uyğun','Əvəzləndi','Boş növbə təmin edildi','Ehtiyata keçirildi','İcra olunmadı'];
