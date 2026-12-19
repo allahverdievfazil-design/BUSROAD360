@@ -795,7 +795,8 @@ async function loadSrc(){const today=isoD(new Date()),y=new Date();y.setDate(y.g
 async function loadWb(day){const dep=+$('dddep').value||4;
   let {data:W}=await sb.from('waybills').select('day,plate,line,sicil1,sicil2,odo_out,odo_back').eq('depot_id',dep).eq('day',day);let d0=day;
   if(!W||!W.length){const {data:l}=await sb.from('waybills').select('day').eq('depot_id',dep).lte('day',day).order('day',{ascending:false}).limit(1);if(l&&l[0]){d0=l[0].day;({data:W}=await sb.from('waybills').select('day,plate,line,sicil1,sicil2,odo_out,odo_back').eq('depot_id',dep).eq('day',d0))}}
-  W=W||[];$('wbd').textContent=W.length?fd(d0)+(d0!==day?' (son məlumat)':''):'məlumat yoxdur';
+  const OWN=l=>/^(594|595|H1|149E|195E|Bakı Şəhəri)$/.test(l||'')||/(Bakı|Gəncə|Mingəçevir|Bərdə|Tərtər|Zaqatala|Sınıq körpü|Qazax)/.test(l||'');
+  W=(W||[]).filter(r=>OWN(r.line));$('wbd').textContent=W.length?fd(d0)+(d0!==day?' (son məlumat)':''):'məlumat yoxdur';
   const km=r=>{const d=(r.odo_back||0)-(r.odo_out||0);return r.odo_back&&r.odo_out&&d>0&&d<1500?d:0};
   const bus=new Set(W.map(r=>r.plate)),drv=new Set();W.forEach(r=>{if(r.sicil1)drv.add(r.sicil1);if(r.sicil2)drv.add(r.sicil2)});
   const tkm=W.reduce((a,r)=>a+km(r),0),wk=W.filter(r=>km(r)).length;
