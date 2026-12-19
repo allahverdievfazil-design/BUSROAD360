@@ -698,7 +698,6 @@ function ddParse(t){const o={},num=re=>{const m=t.match(re);return m?+m[1]:undef
     if(m=l.match(/^\s*Xətt\s*-?\s*(\S+?)\s*-\s*(\d+)\s*$/i))LN.push(l.trim());else if(m=l.match(/^\s*B\s+(.+?)\s+B\s*-\s*(\d+)/i))LN.push(l.trim());else if(m=l.match(/^\s*Tədbir\s+(.+?)\s*-\s*(\d+)\s*$/i))LN.push(l.trim());else if(m=l.match(/^\s*\*?\s*(\d{1,3}[A-Za-z]?|[HM]\d{1,2})\s*-\s*(\d+)\s*\*?\s*$/))LN.push('Xətt-'+m[1].toUpperCase()+' - '+m[2]);else if(m=l.match(/^\s*(Metro(?:politen)?|Tədbir)\s*-\s*(\d+)\s*$/i))LN.push('Tədbir Metro - '+m[2])}
   if(LN.length>=2)o.lines=LN.join('\n');
   const cf=t.match(/Cəmi\s*fakt[iı]k[iı]\s*:\s*(\d+)/i);if(cf&&o.cixis===undefined)o.cixis=+cf[1];
-  if(o.tedbir===undefined){const tb=LN.filter(x=>/^Tədbir/.test(x)).reduce((a,x)=>a+(+x.match(/(\d+)\s*$/)[1]),0);if(tb)o.tedbir=tb}
   const plates=t.split('\n').filter(l=>PL.test(l)).map(l=>l.trim());
   if(plates.length){o.bsStatus=/qəzalılar/i.test(t)?'qezali':/texniki baxış/i.test(t)?'texbaxis':'temir';o.bs=parsePlates(plates.join('\n'),o.bsStatus)}
   return o}
