@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="az">
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BusRoad360 · İş masası</title>
@@ -73,6 +74,8 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 </style>
 </head>
 <body>
+<div id="uc" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#00463c;color:#fff;font:16px/1.5 Inter,Segoe UI,Arial,sans-serif;text-align:center"><div><div style="font-size:56px;margin-bottom:12px">🚧</div><div style="font-size:clamp(32px,7vw,64px);letter-spacing:.06em;font-weight:800">UNDER CONSTRUCTION</div><div style="opacity:.75">Sayt hazırlanır · Сайт в разработке</div></div></div>
+<script>if(/[?&]giris\b/.test(location.search)||localStorage.getItem('bb_owner')==='1')document.getElementById('uc').style.display='none';</script>
 <div id="splash" aria-hidden="true" hidden>
   <div class="sp-in">
     <div class="sp-logo">BusRoad360</div>
@@ -403,8 +406,11 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textCon
   lkSet(login,null);start()});
 $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 
+const OWNER_ID='9d04f040-9582-4543-ab27-d03439f66d6f';
 async function start(){
   const {data:{user}}=await sb.auth.getUser();if(!user){$('lf').hidden=false;$('main').hidden=true;return}
+  if(user.id!==OWNER_ID){localStorage.removeItem('bb_owner');$('uc').style.display='flex';$('main').hidden=true;$('lf').hidden=true;try{await sb.auth.signOut()}catch(e){}return}
+  localStorage.setItem('bb_owner','1');$('uc').style.display='none';
   $('lf').hidden=true;$('main').hidden=false;
   const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
   ME=Object.assign({email:user.email,id:user.id},p||{});
