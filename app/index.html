@@ -689,7 +689,7 @@ function ddParse(t){const o={},num=re=>{const m=t.match(re);return m?+m[1]:undef
   const dp=t.match(/Depo\s*[:№]?\s*(\d+)/i);if(dp)o.depot_id=+dp[1];
   if(/GÜNDƏLİK DEPO/i.test(t)){const map={plan:/PLAN\s*:\s*(\d+)/i,cixis:/ÇIXIŞ\s*:\s*(\d+)/i,cari_temir:/CAR[İI]\s*TƏM[İI]R\s*:\s*(\d+)/i,qezali:/QƏZALI\s*:\s*(\d+)/i,texniki:/TEXN[İI]K[İI]\s*X[İI]DMƏT\s*:\s*(\d+)/i,qaz_testi:/QAZ\s*TEST[İI]\s*:\s*(\d+)/i,ehtiyat:/EHT[İI]YAT\s*:\s*(\d+)/i,destek_alinan:/Alınan\s*:\s*(\d+)/i,destek_verilen:/Verilən\s*:\s*(\d+)/i};
     for(const k in map){const v=num(map[k]);if(v!==undefined)o[k]=v}
-    const qi=t.search(/X[ÜU]SUS[İI]\s*QEYD/i);if(qi>=0)o.notes=t.slice(qi).split('\n').slice(1).map(s=>s.replace(/^\s*\*?\d+\*?\s*[.)]?\s*/,'').replace(/\*/g,'').replace(/\s{2,}/g,' — ').trim()).filter(Boolean).join('\n')}
+    const qi=t.search(/X[ÜU]SUS[İI]\s*QEYD/i);if(qi>=0)o.notes=(a=>{const e=a.findIndex(l=>/^\s*\*?\s*(Depo\s*\d|Cəmi)/i.test(l)||/^\s*(\S+|B\s.+)\s*-\s*\d+/.test(l)&&!/^\s*\*?\d+\*?\s*[.)]/.test(l));return e<0?a:a.slice(0,e)})(t.slice(qi).split('\n').slice(1)).map(s=>s.replace(/^\s*\*?\d+\*?\s*[.)]?\s*/,'').replace(/\*/g,'').replace(/\s{2,}/g,' — ').trim()).filter(Boolean).join('\n')}
   if(/Rezerv\s*-/i.test(t)){for(const l of t.split('\n')){const m=l.match(/(\d+)\s*$/);if(!m)continue;const v=+m[1];
       if(/^\s*Çıxış/i.test(l))o.cixis=v;else if(/^\s*Tədbir/i.test(l))o.tedbir=v;else if(/^\s*Qəzalı/i.test(l))o.qezali=v;else if(/^\s*Təmir/i.test(l))o.cari_temir=v;else if(/baxış/i.test(l))o.texbaxis=v;
       else if(/təlim/i.test(l)){o.telimde=v;o.telimde_yer=l.replace(/təlimdə.*$/i,'').trim()||null}else if(/icarə/i.test(l)){o.icare=v;o.icare_yer=l.replace(/icarə.*$/i,'').trim()||null}else if(/^\s*Rezerv/i.test(l))o.ehtiyat=v}
