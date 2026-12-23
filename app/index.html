@@ -32,7 +32,8 @@ textarea{min-height:70px}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .bar .who{flex:1;color:var(--mut)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.pxh{cursor:pointer}.pxh:hover td{background:light-dark(#eef4fd,#1d2a36)}
+.pxh{cursor:pointer}
+.pxcard{background:linear-gradient(135deg,#1e6fd9,#0d4fa8);color:#fff;border:0}.pxcard h3,.pxcard th,.pxcard td,.pxcard small,.pxcard b{color:#fff}.pxcard table,.pxcard td,.pxcard th{background:transparent;border-color:rgba(255,255,255,.22)}.pxcard .kp>div{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}.pxcard .pxh:hover td{background:rgba(255,255,255,.12)}.pxcard .tw{background:transparent}.pxcard p{color:#e6f0ff}.pxcard .kp small{color:#e6f0ff!important;opacity:1}.pxcard .btn{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}.pxh:hover td{background:light-dark(#eef4fd,#1d2a36)}
 .tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer}
 .tabs button{background:light-dark(#eef1f2,#1b2427);color:light-dark(#7d8a90,#8b989d);border-color:light-dark(#dde3e5,#2a3538)}
 .tabs button.on{background:light-dark(#d9dfe2,#2b373b);color:light-dark(#3d4a50,#d3dde0);border-color:light-dark(#c4ccd0,#3a474b)}
@@ -267,11 +268,11 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
   </section>
 
   <section id="t-px" hidden>
-    <div class="card"><div class="bar"><h3 style="flex:1">Sərnişin sayı · <span id="pxd"></span></h3><button class="btn s" type="button" id="pxprev" aria-label="Əvvəlki gün">‹</button><input id="pxday" type="text" inputmode="numeric" placeholder="gg.aa.iiii" style="width:120px"><button class="btn s" type="button" id="pxnext" aria-label="Növbəti gün">›</button></div>
+    <div class="card pxcard"><div class="bar"><h3 style="flex:1">Sərnişin sayı · <span id="pxd"></span></h3><button class="btn s" type="button" id="pxprev" aria-label="Əvvəlki gün">‹</button><input id="pxday" type="text" inputmode="numeric" placeholder="gg.aa.iiii" style="width:120px"><button class="btn s" type="button" id="pxnext" aria-label="Növbəti gün">›</button></div>
       <div class="kp" id="pxk" style="margin-top:10px"></div>
       <div class="grid" style="gap:16px;margin-top:8px">
         <div><h3 style="font-size:15px">Şəhər xətləri</h3><div class="tw"><table class="sm" id="pxl"><thead><tr><th>Xətt</th><th>Avtobus</th><th>Sərnişin</th><th>Avtobus başına</th></tr></thead><tbody></tbody></table></div></div>
-        <div><h3 style="font-size:15px">Region reysləri</h3><div class="tw"><table class="sm" id="pxr"><thead><tr><th>İstiqamət</th><th>Reys</th><th>Sərnişin</th><th>Orta / reys</th><th>Zəif (&lt;10)</th></tr></thead><tbody></tbody></table></div></div>
+        <div><h3 style="font-size:15px">Region reysləri</h3><div class="tw"><table class="sm" id="pxr"><thead><tr><th>İstiqamət</th><th>Sərnişin</th></tr></thead><tbody></tbody></table></div></div>
       </div>
       <h3 style="margin-top:12px;font-size:15px">Ay üzrə gündəlik (şəhər + region)</h3><div id="pxm" style="display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:6px"></div>
     </div>
@@ -830,7 +831,7 @@ async function loadWb(day){const dep=+$('dddep').value||4;
 const pxLoad=()=>{const d=pDate($('pxday').value||'');if(d)loadPx(d).catch(e=>console.warn(e))};
 const pxShift=n=>{const d=new Date((pDate($('pxday').value||'')||isoD(new Date()))+'T00:00:00');d.setDate(d.getDate()+n);$('pxday').value=fd(isoD(d));pxLoad()};
 $('pxprev').onclick=()=>pxShift(-1);$('pxnext').onclick=()=>pxShift(1);$('pxday').addEventListener('change',pxLoad);
-const pxSub=(A,h)=>'<table class="sm" style="margin:2px 0 6px 18px;width:auto"><thead><tr><th>'+h+'</th><th>Sərnişin</th></tr></thead><tbody>'+A.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td'+(v<10?' class="bad"':'')+'>'+v+'</td></tr>').join('')+'</tbody></table>';
+const pxSub=(A,h)=>'<table class="sm" style="margin:2px 0 6px 18px;width:auto"><thead><tr><th>'+h+'</th><th>Sərnişin</th></tr></thead><tbody>'+A.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v+'</td></tr>').join('')+'</tbody></table>';
 ['pxl','pxr'].forEach(id=>$(id).addEventListener('click',e=>{const tr=e.target.closest('tr.pxh');if(!tr)return;const d=tr.nextElementSibling;d.hidden=!d.hidden;tr.cells[0].textContent=(d.hidden?'▸ ':'▾ ')+tr.cells[0].textContent.slice(2)}));
 async function loadPx(day){const dep=+$('dddep').value||4;
   let {data:C}=await sb.from('passenger_counts').select('day,kind,line,plate,trip,direction,pax').eq('depot_id',dep).eq('day',day);let d0=day;
@@ -838,14 +839,14 @@ async function loadPx(day){const dep=+$('dddep').value||4;
   C=C||[];$('pxd').textContent=C.length?fd(d0)+(d0!==day?' (son məlumat)':''):'məlumat yoxdur';
   const X=C.filter(r=>r.kind==='xett'),G=C.filter(r=>r.kind==='region'),L={};X.forEach(r=>{const o=L[r.line]=L[r.line]||{b:0,p:0,r:[]};if(r.pax!=null){o.b++;o.p+=r.pax;o.r.push(r)}});
   const tx=X.reduce((a,r)=>a+(r.pax||0),0),tg=G.reduce((a,r)=>a+(r.pax||0),0),weak=G.filter(r=>r.pax<10).length;
-  $('pxk').innerHTML=[[(tx+tg).toLocaleString('az-AZ'),'cəmi sərnişin'],[tx.toLocaleString('az-AZ'),'şəhər xətləri'],[tg.toLocaleString('az-AZ'),'region reysləri'],[G.length?Math.round(tg/G.length):'—','orta / region reysi'],[weak,'zəif reys (<10)']].map((k,i)=>'<div'+(i===4&&k[0]?' style="border-color:var(--coral)"':'')+'><b>'+k[0]+'</b><small>'+k[1]+'</small></div>').join('');
+  $('pxk').innerHTML=[[(tx+tg).toLocaleString('az-AZ'),'cəmi sərnişin'],[tx.toLocaleString('az-AZ'),'şəhər xətləri'],[tg.toLocaleString('az-AZ'),'region reysləri']].map((k,i)=>'<div><b>'+k[0]+'</b><small>'+k[1]+'</small></div>').join('');
   $('pxl').tBodies[0].innerHTML=Object.keys(L).length?Object.entries(L).map(([l,o])=>'<tr class="pxh" title="Avtobuslar"><td>▸ '+esc(l)+'</td><td>'+o.b+'</td><td>'+o.p.toLocaleString('az-AZ')+'</td><td>'+(o.b?Math.round(o.p/o.b):'—')+'</td></tr><tr class="pxd" hidden><td colspan="4">'+pxSub(o.r.slice().sort((x,y)=>y.pax-x.pax).map(r=>[r.plate,r.pax]),'DQN')+'</td></tr>').join(''):'<tr><td colspan="4">Məlumat yoxdur</td></tr>';
   const RG={};G.forEach(r=>{const k=r.direction+'|'+r.line;const o=RG[k]=RG[k]||{n:0,p:0,w:0,r:[]};o.n++;o.p+=r.pax;if(r.pax<10)o.w++;o.r.push(r)});
-  $('pxr').tBodies[0].innerHTML=Object.keys(RG).length?Object.entries(RG).sort().map(([k,o])=>'<tr class="pxh" title="Reyslər"><td>▸ '+esc(k.split('|')[1])+'</td><td>'+o.n+'</td><td>'+o.p+'</td><td>'+Math.round(o.p/o.n)+'</td><td'+(o.w?' class="bad"':'')+'>'+o.w+'</td></tr><tr class="pxd" hidden><td colspan="5">'+pxSub(o.r.slice().sort((x,y)=>(x.trip||'').localeCompare(y.trip||'')).map(r=>[(r.plate?r.plate+' · ':'')+'reys '+(r.trip||'—'),r.pax]),'Reys')+'</td></tr>').join(''):'<tr><td colspan="5">Məlumat yoxdur</td></tr>';
+  $('pxr').tBodies[0].innerHTML=Object.keys(RG).length?Object.entries(RG).sort().map(([k,o])=>'<tr class="pxh" title="Reyslər"><td>▸ '+esc(k.split('|')[1])+'</td><td>'+o.p+'</td></tr><tr class="pxd" hidden><td colspan="2">'+pxSub(o.r.slice().sort((x,y)=>(x.trip||'').localeCompare(y.trip||'')).map(r=>[(r.plate?r.plate+' · ':'')+'reys '+(r.trip||'—'),r.pax]),'Reys')+'</td></tr>').join(''):'<tr><td colspan="2">Məlumat yoxdur</td></tr>';
   const m0=d0.slice(0,8)+'01',m1=d0.slice(0,8)+'31';
   const M=await fetchAll(()=>sb.from('passenger_counts').select('day,pax').eq('depot_id',dep).gte('day',m0).lte('day',m1));const D={};M.forEach(r=>D[r.day]=(D[r.day]||0)+(r.pax||0));
   const ks=Object.keys(D).sort(),mx=Math.max(1,...Object.values(D));
-  $('pxm').innerHTML=ks.map(k=>'<div title="'+fd(k)+': '+D[k].toLocaleString('az-AZ')+'" style="flex:1;min-width:8px;background:'+(k===d0?'#0d4fa8':'#9cc3f5')+';height:'+Math.max(3,Math.round(D[k]/mx*100))+'%;border-radius:3px 3px 0 0"></div>').join('')||'<p class="hint">Məlumat yoxdur</p>';
+  $('pxm').innerHTML=ks.map(k=>'<div title="'+fd(k)+': '+D[k].toLocaleString('az-AZ')+'" style="flex:1;min-width:8px;background:'+(k===d0?'#fff':'rgba(255,255,255,.45)')+';height:'+Math.max(3,Math.round(D[k]/mx*100))+'%;border-radius:3px 3px 0 0"></div>').join('')||'<p class="hint">Məlumat yoxdur</p>';
   const I=await fetchAll(()=>sb.from('line_incidents').select('day,day_estimated,line,plate,kind,cause,place,stop_time,resume_time,duration_min,outcome').eq('depot_id',dep).gte('day',m0).lte('day',m1).order('day',{ascending:false}));
   $('lid').textContent=d0.slice(5,7)+'.'+d0.slice(0,4);const back=I.filter(r=>/qayıt/i.test(r.outcome||'')).length;
   $('lik').innerHTML=[[I.length,'cəmi'],[I.filter(r=>r.kind==='nasazlıq').length,'nasazlıq'],[I.filter(r=>r.kind==='qəza').length,'qəza'],[back,'depoya qayıdıb'],[I.filter(r=>r.duration_min).length?Math.round(I.filter(r=>r.duration_min).reduce((a,r)=>a+r.duration_min,0)/I.filter(r=>r.duration_min).length)+' dəq':'—','orta dayanma']].map((k,i)=>'<div'+((i===2||i===3)&&k[0]?' style="border-color:var(--coral)"':'')+'><b>'+k[0]+'</b><small>'+k[1]+'</small></div>').join('');
