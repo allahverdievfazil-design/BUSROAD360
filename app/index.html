@@ -1008,13 +1008,13 @@ function dvMiss(M){const pc={},wc={};(DV.plan||[]).forEach(r=>{const k=r.depot_i
       o.ms[d]=r||DV_NO}
     o.p=Object.keys(o.pl).length;o.m=Object.keys(o.ms).length}}
 const dvList=o=>{const G={};Object.keys(o.ms).map(Number).sort((a,b)=>a-b).forEach(d=>(G[o.ms[d]]=G[o.ms[d]]||[]).push(d));return Object.entries(G).sort((a,b)=>(a[0]===DV_NO)-(b[0]===DV_NO)||b[1].length-a[1].length)};
-function dvAgg(){const q=nrm($('dq').value),dep=$('dd').value,M={},mk=(s,d)=>M[s]=M[s]||{s,n:d.full_name||'',l:d.line||'',days:{},w:0,e:0,pl:{},ms:{},sw:{},p:0,m:0};
+function dvAgg(){const q=nrm($('dq').value),qd=$('dq').value.replace(/\D/g,''),dep=$('dd').value,M={},mk=(s,d)=>M[s]=M[s]||{s,n:d.full_name||'',l:d.line||'',days:{},w:0,e:0,pl:{},ms:{},sw:{},p:0,m:0};
   for(const r of DV.rows){const d=r.drivers||{};if(dep&&String(d.depot_id)!==dep)continue;
     const o=mk(r.sicil,d);
     const k=+r.day.slice(8,10);o.days[k]=r.ezam?'E':r.worked?'1':'';if(r.worked)o.w++;if(r.ezam)o.e++}
   for(const r of DV.plan||[]){const d=(DV.base||{})[r.plan_sicil];if(d&&!(dep&&String(d.depot_id)!==dep))mk(r.plan_sicil,d)}
   dvMiss(M);const X=$('dw').value==='x';
-  return Object.values(M).filter(o=>(o.w||o.p||o.e)&&(!X||o.m)&&(!q||nrm(o.n+' '+o.s).includes(q))).sort((a,b)=>(X?b.m-a.m:0)||a.n.localeCompare(b.n,'az'))}
+  return Object.values(M).filter(o=>(o.w||o.p||o.e)&&(!X||o.m)&&(!q||nrm(o.n).includes(q))&&(!qd||o.s.includes(qd))).sort((a,b)=>(X?b.m-a.m:0)||a.n.localeCompare(b.n,'az'))}
 function rDv(){const A=dvAgg(),N=DV.last||31,W=A.reduce((s,o)=>s+o.w,0),E=A.reduce((s,o)=>s+o.e,0),Q=A.reduce((s,o)=>s+o.m,0),cv=[...(DV.cov||[])].sort((a,b)=>a-b);
   $('dcov').textContent=cv.length?'Qrafiklə müqayisə olunan günlər: '+p2(cv[0])+'–'+p2(cv[cv.length-1])+'.'+$('dm').value.slice(5,7)+' ('+cv.length+' gün).':'Bu ay üçün ofis qrafiki yüklənməyib.';
   $('dkp').innerHTML=[[A.length,'sürücü'],[W,'iş günü'],[Q,'buraxılmış iş günü'],[A.filter(o=>o.m).length,'iş günü buraxan sürücü'],[E,'ezam günü'],[(E*20).toLocaleString('az-AZ')+' ₼','ezam məbləği']].map((k,i)=>'<div'+(i===2&&k[0]?' style="border-color:var(--coral)"':'')+'><b>'+k[0]+'</b><small>'+k[1]+'</small></div>').join('');
